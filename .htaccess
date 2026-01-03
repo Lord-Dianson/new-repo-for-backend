@@ -1,0 +1,26 @@
+# CORS: Ensure preflight and normal requests return required headers
+<IfModule mod_headers.c>
+    # Set headers directly
+    Header always set Access-Control-Allow-Origin "https://hilarious-heliotrope-14a068.netlify.app"
+    Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE, PATCH"
+    Header always set Access-Control-Allow-Headers "X-Requested-With, Content-Type, Accept, Origin, Authorization"
+    Header always set Access-Control-Allow-Credentials "true"
+    
+    # Handle OPTIONS method specifically to ensure 200 OK
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule ^(.*)$ $1 [R=200,L]
+</IfModule>
+
+RewriteEngine On
+
+# Ensure Authorization header is passed to PHP (Fix for InfinityFree/Shared Hosting)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# If the request is an existing file or directory, serve it directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Otherwise, forward everything to index.php
+RewriteRule ^ index.php [QSA,L]
